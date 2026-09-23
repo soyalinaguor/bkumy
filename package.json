@@ -1,0 +1,22 @@
+{
+  "name": "bkumy",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "AI Builders Digest 语料解析、校验与模块边界检查工具包",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "cli": "node bin/cli.mjs",
+    "test": "node --test tests/*.test.ts",
+    "check:boundaries": "node bin/cli.mjs graph src"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./core": "./src/core/index.ts",
+    "./shared": "./src/shared/index.ts",
+    "./config": "./src/config/index.ts",
+    "./adapters": "./src/adapters/index.ts"
+  }
+}
