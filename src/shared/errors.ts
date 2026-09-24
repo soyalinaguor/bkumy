@@ -33,3 +33,21 @@ export class NotFoundError extends ToolkitError {
     super('NOT_FOUND', message, options);
   }
 }
+
+export class ParseError extends ToolkitError {
+  constructor(message: string, options?: ToolkitErrorOptions) {
+    super('PARSE_ERROR', message, options);
+  }
+}
+
+export class ValidationError extends ToolkitError {
+  constructor(message: string, options?: ToolkitErrorOptions) {
+    super('VALIDATION_ERROR', message, options);
+  }
+}
+
+export class IoError extends ToolkitError {
+  constructor(message: string, options?: ToolkitErrorOptions) {
+    super('IO_ERROR', message, options);
+  }
+}
