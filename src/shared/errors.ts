@@ -51,3 +51,19 @@ export class IoError extends ToolkitError {
     super('IO_ERROR', message, options);
   }
 }
+
+export class CycleDetectedError extends ToolkitError {
+  constructor(message: string, options?: ToolkitErrorOptions) {
+    super('CYCLE_DETECTED', message, options);
+  }
+}
+
+export function isToolkitError(value: unknown): value is ToolkitError {
+  return value instanceof ToolkitError;
+}
+
+export function toToolkitError(value: unknown, fallbackCode: ErrorCode = 'INVALID_INPUT'): ToolkitError {
+  if (isToolkitError(value)) return value;
+  const message = value instanceof Error ? value.message : String(value);
+  return new ToolkitError(fallbackCode, message, { cause: value });
+}
