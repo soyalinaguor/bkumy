@@ -56,3 +56,9 @@ export function createFsCorpusAdapter(options?: FsCorpusAdapterOptions): FsCorpu
 }
 
 /** Load all corpus files in a directory into an in-memory map for analysis. */
+export function loadCorpusFiles(rootDir: string, extension = '.md'): Record<string, string> {
+  const adapter = new FsCorpusAdapter({ rootDir, config: { ...DEFAULT_CONFIG, corpus: { ...DEFAULT_CONFIG.corpus, extension } } });
+  const files: Record<string, string> = {};
+  for (const name of adapter.names) files[name] = adapter.read(name);
+  return files;
+}
