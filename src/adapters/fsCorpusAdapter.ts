@@ -50,3 +50,9 @@ export class FsCorpusAdapter implements CorpusSource {
     }
   }
 }
+
+export function createFsCorpusAdapter(options?: FsCorpusAdapterOptions): FsCorpusAdapter {
+  return new FsCorpusAdapter(options);
+}
+
+/** Load all corpus files in a directory into an in-memory map for analysis. */
