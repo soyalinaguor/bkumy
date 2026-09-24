@@ -1,0 +1,34 @@
+import { InvalidInputError } from './errors.ts';
+
+export function assertNonEmptyString(value: unknown, name: string): asserts value is string {
+  if (typeof value !== 'string' || value.trim().length === 0) {
+    throw new InvalidInputError(`${name} 必须是非空字符串`);
+  }
+}
+
+export function assertString(value: unknown, name: string): asserts value is string {
+  if (typeof value !== 'string') {
+    throw new InvalidInputError(`${name} 必须是字符串`);
+  }
+}
+
+export function assertPositiveInteger(value: unknown, name: string): asserts value is number {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value <= 0) {
+    throw new InvalidInputError(`${name} 必须是正整数`);
+  }
+}
+
+export function assertArray(value: unknown, name: string): asserts value is unknown[] {
+  if (!Array.isArray(value)) {
+    throw new InvalidInputError(`${name} 必须是数组`);
+  }
+}
+
+export function assertRecord(
+  value: unknown,
+  name: string,
+): asserts value is Record<string, unknown> {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    throw new InvalidInputError(`${name} 必须是普通对象`);
+  }
+}
