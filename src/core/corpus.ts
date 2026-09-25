@@ -23,3 +23,64 @@ export interface CorpusSource {
 export interface AnalyzeOptions {
   readonly config?: ToolkitConfig;
 }
+
+/** Analyze an in-memory corpus supplied by an adapter (no direct filesystem I/O). */
+export function analyzeCorpus(source: CorpusSource, options: AnalyzeOptions = {}): Result<CorpusSummary> {
+  if (!Array.isArray(source.names) || typeof source.read !== 'function') {
+    return err(new InvalidInputError('语料来源必须提供 names 数组与 read 函数'));
+  }
+  const config = options.config ?? DEFAULT_CONFIG;
+  const files = source.names
+    .filter(name => name.endsWith(config.corpus.extension))
+    .sort();
+
+  const invalidFiles: string[] = [];
+  const hosts = new Set<string>();
+  const updatedAt = new Set<string>();
+  let totalSources = 0;
+  let totalHeadlines = 0;
+
+  for (const name of files) {
+    let raw: string;
+    try {
+      raw = source.read(name);
+    } catch (cause) {
+      invalidFiles.push(`${name} (读取失败)`);
+      continue;
+    }
+    const parsed = parseDocument(raw, { config });
+    if (!parsed.ok) {
+      invalidFiles.push(`${name} (${parsed.error.message})`);
+      continue;
+    }
+    const report = validateDocument(raw, {
+      config,
+      expectedSourceCount: config.document.expectedSourceCount,
+    });
+    if (!report.ok) invalidFiles.push(name);
+
+    const doc = parsed.value;
+    totalSources += doc.sourceCount;
+    totalHeadlines += doc.sections.reduce(
+      (sum, section) => sum + section.items.filter(item => item.sourceRaw.length > 0).length,
+      0,
+    );
+    updatedAt.add(doc.meta.updatedAt);
+    for (const section of doc.sections) {
+      for (const item of section.items) {
+        if (item.sourceRaw.length === 0) continue;
+        const urlResult = parseHttpUrl(item.sourceRaw);
+        if (urlResult.ok) hosts.add(urlResult.value.hostname);
+      }
+    }
+  }
+
+  return ok({
+    fileCount: files.length,
+    totalSources,
+    totalHeadlines,
+    invalidFiles,
+    distinctHosts: [...hosts].sort(),
+    updatedAtValues: [...updatedAt].sort(),
+  });
+}
