@@ -84,3 +84,26 @@ export function analyzeCorpus(source: CorpusSource, options: AnalyzeOptions = {}
     updatedAtValues: [...updatedAt].sort(),
   });
 }
+
+/** Read and parse a single corpus file through the adapter boundary. */
+export function loadCorpusFile(
+  source: CorpusSource,
+  name: string,
+  options: AnalyzeOptions = {},
+): Result<CorpusFile> {
+  assertNonEmptyString(name, '文件名');
+  const config = options.config ?? DEFAULT_CONFIG;
+  if (!source.names.includes(name)) {
+    return err(new NotFoundError(`语料中不存在文件: ${name}`));
+  }
+  let raw: string;
+  try {
+    raw = source.read(name);
+  } catch (cause) {
+    return err(new NotFoundError(`无法读取文件: ${name}`, { cause }));
+  }
+  const parsed = parseDocument(raw, { config });
+  if (!parsed.ok) return parsed;
+  const report = validateDocument(raw, { config });
+  return ok({ name, raw, document: parsed.value, report });
+}
