@@ -107,3 +107,17 @@ export function loadCorpusFile(
   const report = validateDocument(raw, { config });
   return ok({ name, raw, document: parsed.value, report });
 }
+
+/** Group source URLs by hostname for a single parsed document. */
+export function groupSourcesByHost(document: DigestDocument): Record<string, string[]> {
+  const grouped: Record<string, string[]> = {};
+  for (const section of document.sections) {
+    for (const item of section.items) {
+      if (!item.url) continue;
+      const host = item.url.hostname;
+      if (!grouped[host]) grouped[host] = [];
+      grouped[host].push(item.sourceRaw);
+    }
+  }
+  return grouped;
+}
