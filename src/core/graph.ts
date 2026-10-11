@@ -56,3 +56,68 @@ export function extractEdges(fromFile: string, source: string): ModuleEdge[] {
   }
   return edges;
 }
+
+/**
+ * Build a dependency graph from in-memory module sources and detect import
+ * cycles plus upward/downward layer violations. Pure function: no filesystem I/O.
+ */
+export function buildDependencyGraph(
+  sources: Readonly<Record<string, string>>,
+  options: GraphOptions = {},
+): Result<DependencyGraph> {
+  try {
+    assertNonEmptyString(Object.keys(sources).join(','), '模块列表');
+  } catch (cause) {
+    return err(cause as InvalidInputError);
+  }
+  const nodes = Object.keys(sources).sort().map(id => id.replace(/\.(ts|mjs)$/, ''));
+  const edges: ModuleEdge[] = [];
+  for (const [file, text] of Object.entries(sources)) {
+    for (const edge of extractEdges(file, text)) {
+      if (nodes.includes(edge.to)) edges.push(edge);
+    }
+  }
+
+  // Tarjan-style DFS cycle enumeration on normalized edges.
+  const adjacency = new Map<string, string[]>();
+  for (const node of nodes) adjacency.set(node, []);
+  for (const edge of edges) adjacency.get(edge.from)?.push(edge.to);
+
+  const cycles: string[][] = [];
+  const seen = new Set<string>();
+  const visit = (node: string, path: string[], visiting: Set<string>): void => {
+    if (visiting.has(node)) {
+      const start = path.indexOf(node);
+      const cycle = [...path.slice(start), node];
+      const key = cycle.slice(0, -1).sort().join('->');
+      if (!seen.has(key)) {
+        seen.add(key);
+        cycles.push(cycle);
+      }
+      return;
+    }
+    if (path.length > nodes.length) return;
+    visiting.add(node);
+    path.push(node);
+    for (const next of adjacency.get(node) ?? []) visit(next, path, visiting);
+    path.pop();
+    visiting.delete(node);
+  };
+  for (const node of nodes) visit(node, [], new Set());
+
+  const layerViolations: string[] = [];
+  if (options.layerOf) {
+    for (const edge of edges) {
+      const fromLayer = options.layerOf(edge.from);
+      const toLayer = options.layerOf(edge.to);
+      if (fromLayer === undefined || toLayer === undefined) continue;
+      if (MODULE_LAYERS[fromLayer] > MODULE_LAYERS[toLayer]) continue;
+      // Imports must flow strictly from higher layer index to lower index.
+      layerViolations.push(
+        `${edge.from} (${fromLayer}) -> ${edge.to} (${toLayer}) 违反分层依赖方向`,
+      );
+    }
+  }
+
+  return ok({ nodes, edges, cycles, layerViolations });
+}
