@@ -92,3 +92,74 @@ function parseDigestItems(
 
   return ok({ heading, items });
 }
+
+/**
+ * Parse one digest document. Structural errors are returned as a Result instead
+ * of throwing, so callers can collect per-file problems in a batch run.
+ */
+export function parseDocument(raw: string, options: ParseOptions = {}): Result<DigestDocument> {
+  try {
+    assertString(raw, '文档内容');
+  } catch (cause) {
+    return err(cause as InvalidInputError);
+  }
+  if (raw.length === 0) return err(new ParseError('文档内容为空'));
+
+  const config = options.config ?? DEFAULT_CONFIG;
+  const validateUrls = options.validateUrls ?? config.corpus.validateSourceUrls;
+  const lines = splitLines(raw);
+  const title = lines[0]?.trim() ?? '';
+  if (title.length === 0) return err(new ParseError('文档缺少标题'));
+
+  const updatedAt = parseMetaLine(lines, 2, config.document.updatedPrefix);
+  if (!updatedAt.ok) return updatedAt;
+
+  const columnLine = lines[4];
+  if (columnLine === undefined) {
+    return err(new ParseError('文档缺少第 5 行栏目元数据'));
+  }
+  const metaBase = parseColumnLine(columnLine, config);
+  if (!metaBase.ok) return metaBase;
+  const meta: DocumentMeta = { ...metaBase.value, updatedAt: updatedAt.value };
+
+  const summaryIndex = lines.indexOf(config.document.summaryHeading);
+  const bodyIndex = lines.indexOf(config.document.bodyHeading);
+  const digestIndex = lines.indexOf(config.document.digestHeading);
+  if (summaryIndex < 0 || bodyIndex < 0 || digestIndex < 0) {
+    return err(new ParseError('文档缺少摘要、正文或快报标题'));
+  }
+  if (!(summaryIndex < bodyIndex && bodyIndex < digestIndex)) {
+    return err(new ParseError('文档章节顺序不正确，应为 摘要 -> 正文 -> 快报'));
+  }
+
+  const summary = lines.slice(summaryIndex + 1, bodyIndex).filter(l => !isBlank(l)).join('\n');
+  if (summary.length === 0) return err(new ParseError('摘要内容为空'));
+
+  const body = lines.slice(bodyIndex + 1, digestIndex).filter(l => !isBlank(l));
+  if (body.length === 0) return err(new ParseError('正文内容为空'));
+
+  const sectionStart = lines.findIndex(
+    (line, index) => index > digestIndex && line === config.document.sectionHeading,
+  );
+  if (sectionStart < 0) {
+    return err(new ParseError(`快报缺少板块标题 "${config.document.sectionHeading}"`));
+  }
+
+  const sectionResult = parseDigestItems(lines, sectionStart, config, validateUrls);
+  if (!sectionResult.ok) return sectionResult;
+  const sections: DigestSection[] = [sectionResult.value];
+  const sourceCount = sections.reduce(
+    (sum, section) => sum + section.items.filter(item => item.sourceRaw.length > 0).length,
+    0,
+  );
+
+  return ok({
+    title,
+    meta,
+    summary,
+    body,
+    digestHeading: lines[digestIndex],
+    sections,
+    sourceCount,
+  });
+}
