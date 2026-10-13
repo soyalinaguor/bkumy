@@ -163,3 +163,10 @@ export function parseDocument(raw: string, options: ParseOptions = {}): Result<D
     sourceCount,
   });
 }
+
+/** Parse a document or throw a ParseError on malformed input. */
+export function parseDocumentOrThrow(raw: string, options?: ParseOptions): DigestDocument {
+  const result = parseDocument(raw, options);
+  if (!result.ok) throw result.error;
+  return result.value;
+}
