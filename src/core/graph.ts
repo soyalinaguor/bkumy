@@ -121,3 +121,9 @@ export function buildDependencyGraph(
 
   return ok({ nodes, edges, cycles, layerViolations });
 }
+
+export function assertAcyclic(graph: DependencyGraph): void {
+  if (graph.cycles.length > 0) {
+    throw new CycleDetectedError(`检测到循环依赖: ${graph.cycles.map(c => c.join(' -> ')).join('; ')}`);
+  }
+}
