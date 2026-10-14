@@ -105,3 +105,12 @@ export function validateDocument(raw: string, options: ValidateOptions = {}): Va
     },
   };
 }
+
+/** Throw a ValidationError when the document fails validation. */
+export function assertValidDocument(raw: string, options?: ValidateOptions): void {
+  const report = validateDocument(raw, options);
+  if (!report.ok) {
+    const first = report.issues[0];
+    throw new ValidationError(`${first.code}: ${first.message}`, { cause: report.issues });
+  }
+}
