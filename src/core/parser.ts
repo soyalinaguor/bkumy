@@ -170,3 +170,11 @@ export function parseDocumentOrThrow(raw: string, options?: ParseOptions): Diges
   if (!result.ok) throw result.error;
   return result.value;
 }
+
+/** Validate that a serialized document preserves its CRLF line-ending contract. */
+export function assertCrLfDocument(raw: string, config: ToolkitConfig = DEFAULT_CONFIG): void {
+  assertNonEmptyString(raw, '文档内容');
+  if (config.document.lineEnding === '\r\n' && !raw.includes('\r\n')) {
+    throw new ValidationError('文档应使用 CRLF 行尾');
+  }
+}
