@@ -25,10 +25,3 @@ export const DEFAULT_CONFIG: Readonly<ToolkitConfig> = Object.freeze({
   document: DEFAULT_DOCUMENT_CONFIG,
   corpus: DEFAULT_CORPUS_CONFIG,
 });
-
-export function createConfig(overrides: Partial<ToolkitConfig> = {}): ToolkitConfig {
-  return {
-    document: Object.freeze({ ...DEFAULT_DOCUMENT_CONFIG, ...overrides.document }),
-    corpus: Object.freeze({ ...DEFAULT_CORPUS_CONFIG, ...overrides.corpus }),
-  };
-}
