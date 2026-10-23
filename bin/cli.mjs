@@ -80,3 +80,10 @@ function main(argv = process.argv.slice(2)) {
   console.log(formatDependencyGraph(graphResult.value));
   return graphResult.value.cycles.length === 0 && graphResult.value.layerViolations.length === 0 ? 0 : 1;
 }
+
+try {
+  process.exitCode = main();
+} catch (error) {
+  console.error(`错误: ${error instanceof Error ? error.message : String(error)}`);
+  process.exitCode = 1;
+}
