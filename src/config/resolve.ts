@@ -16,3 +16,18 @@ export interface ResolveConfigOptions {
  * overrides. Every layer is normalized so callers always receive a valid,
  * frozen ToolkitConfig.
  */
+export function resolveConfig(options: ResolveConfigOptions = {}): ToolkitConfig {
+  const envConfig = options.useEnv === false
+    ? undefined
+    : configFromEnv(options.env ?? process.env);
+  return normalizeConfig({
+    document: {
+      ...envConfig?.document,
+      ...options.overrides?.document,
+    },
+    corpus: {
+      ...envConfig?.corpus,
+      ...options.overrides?.corpus,
+    },
+  });
+}
