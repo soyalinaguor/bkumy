@@ -18,14 +18,7 @@ export function configFromEnv(env: EnvSource = process.env): ToolkitConfig {
   const rootDir = env[ENV_KEYS.rootDir]?.trim();
   const extensionRaw = env[ENV_KEYS.extension]?.trim();
   const validateRaw = env[ENV_KEYS.validateSourceUrls]?.trim();
-  const lineEnding = env[ENV_KEYS.lineEnding]?.trim();
-
-  if (extension !== undefined && !extension.startsWith('.')) {
-    throw new InvalidInputError(`环境变量 ${ENV_KEYS.extension} 必须以 "." 开头: ${extension}`);
-  }
-  if (lineEnding !== undefined && lineEnding !== 'crlf' && lineEnding !== 'lf') {
-    throw new InvalidInputError(`环境变量 ${ENV_KEYS.lineEnding} 只能是 crlf 或 lf: ${lineEnding}`);
-  }
+  const lineEndingRaw = env[ENV_KEYS.lineEnding]?.trim();
 
   return createConfig({
     corpus: {
