@@ -28,3 +28,31 @@ export function normalizeLineEnding(raw: string, name = 'lineEnding'): LineEndin
 }
 
 /** Parse a boolean flag from string configuration or environment variables. */
+export function parseConfigBoolean(raw: string, name = 'boolean'): boolean {
+  const normalized = raw.trim().toLowerCase();
+  if (normalized === 'true' || normalized === '1' || normalized === 'yes' || normalized === 'on') {
+    return true;
+  }
+  if (normalized === 'false' || normalized === '0' || normalized === 'no' || normalized === 'off') {
+    return false;
+  }
+  throw new InvalidInputError(`${name} 必须是布尔值，收到: ${raw}`);
+}
+
+function definedOnly<T extends object>(value: T | undefined): Partial<T> {
+  if (value === undefined) return {};
+  assertRecord(value, '配置对象');
+  const result: Record<string, unknown> = {};
+  for (const [key, entry] of Object.entries(value)) {
+    if (entry !== undefined) result[key] = entry;
+  }
+  return result as Partial<T>;
+}
+
+function assertPositiveCount(value: unknown, name: string): number {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value <= 0) {
+    throw new InvalidInputError(`${name} 必须是正整数，收到: ${String(value)}`);
+  }
+  return value;
+}
+
