@@ -1,4 +1,4 @@
-import { InvalidInputError } from '../shared/errors.ts';
+import { normalizeExtension, normalizeLineEnding, parseConfigBoolean } from './normalize.ts';
 import { createConfig } from './defaults.ts';
 import type { ToolkitConfig } from './types.ts';
 
