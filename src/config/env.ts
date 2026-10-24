@@ -23,7 +23,7 @@ export function configFromEnv(env: EnvSource = process.env): ToolkitConfig {
   return createConfig({
     corpus: {
       ...(rootDir ? { rootDir } : {}),
-      ...(extension ? { extension } : {}),
+      ...(extensionRaw ? { extension: normalizeExtension(extensionRaw, ENV_KEYS.extension) } : {}),
       validateSourceUrls: validateRaw === undefined
         ? true
         : parseBoolean(validateRaw, ENV_KEYS.validateSourceUrls),
