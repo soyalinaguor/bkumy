@@ -10,3 +10,9 @@ export interface ResolveConfigOptions {
   /** Set to false to ignore environment variables entirely. */
   readonly useEnv?: boolean;
 }
+
+/**
+ * Unified configuration entrypoint: defaults -> environment -> explicit
+ * overrides. Every layer is normalized so callers always receive a valid,
+ * frozen ToolkitConfig.
+ */
