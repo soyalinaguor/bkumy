@@ -1,0 +1,12 @@
+import { configFromEnv, type EnvSource } from './env.ts';
+import { normalizeConfig } from './normalize.ts';
+import type { ToolkitConfig } from './types.ts';
+
+export interface ResolveConfigOptions {
+  /** Environment source to read; defaults to process.env. */
+  readonly env?: EnvSource;
+  /** Explicit config overrides, applied last and validated. */
+  readonly overrides?: Partial<ToolkitConfig>;
+  /** Set to false to ignore environment variables entirely. */
+  readonly useEnv?: boolean;
+}
