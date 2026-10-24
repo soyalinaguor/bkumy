@@ -25,8 +25,8 @@ export function configFromEnv(env: EnvSource = process.env): ToolkitConfig {
       ...(rootDir ? { rootDir } : {}),
       ...(extensionRaw ? { extension: normalizeExtension(extensionRaw, ENV_KEYS.extension) } : {}),
       validateSourceUrls: validateRaw === undefined
-        ? true
-        : parseBoolean(validateRaw, ENV_KEYS.validateSourceUrls),
+        ? undefined
+        : parseConfigBoolean(validateRaw, ENV_KEYS.validateSourceUrls),
     },
     document: {
       ...(lineEnding ? { lineEnding: lineEnding === 'crlf' ? '\r\n' : '\n' } : {}),
