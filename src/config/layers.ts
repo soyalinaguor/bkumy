@@ -9,3 +9,11 @@ export function layerOfModuleId(id: string): ModuleLayer | undefined {
   if (match && LAYER_NAMES.has(match[1])) return match[1] as ModuleLayer;
   return undefined;
 }
+
+/** True when an edge from `from` to `to` respects the strict layer order. */
+export function isAllowedLayerEdge(
+  from: ModuleLayer,
+  to: ModuleLayer,
+): boolean {
+  return MODULE_LAYERS[from] > MODULE_LAYERS[to];
+}
