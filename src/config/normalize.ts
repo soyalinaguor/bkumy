@@ -80,3 +80,38 @@ export function createConfig(overrides: Partial<ToolkitConfig> = {}): ToolkitCon
 }
 
 /** Validate and merge document overrides with the canonical defaults. */
+export function normalizeDocumentConfig(
+  overrides: Partial<DocumentConfig> = {},
+): DocumentConfig {
+  const merged = { ...DEFAULT_CONFIG.document, ...definedOnly(overrides) };
+  const stringFields: readonly (keyof DocumentConfig)[] = [
+    'updatedPrefix',
+    'columnPrefix',
+    'columnLabel',
+    'summaryHeading',
+    'bodyHeading',
+    'digestHeading',
+    'sectionHeading',
+    'sourcePrefix',
+  ];
+  for (const field of stringFields) {
+    assertNonEmptyConfigString(merged[field], `document.${field}`);
+  }
+  const lineEnding = merged.lineEnding === '\n' || merged.lineEnding === '\r\n'
+    ? merged.lineEnding
+    : normalizeLineEnding(String(merged.lineEnding), 'document.lineEnding');
+  return Object.freeze({
+    ...merged,
+    lineEnding,
+    expectedSourceCount: assertPositiveCount(
+      merged.expectedSourceCount,
+      'document.expectedSourceCount',
+    ),
+    expectedBodyParagraphs: assertPositiveCount(
+      merged.expectedBodyParagraphs,
+      'document.expectedBodyParagraphs',
+    ),
+  });
+}
+
+/** Validate and merge corpus overrides with the canonical defaults. */
