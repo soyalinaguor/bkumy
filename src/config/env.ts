@@ -29,7 +29,9 @@ export function configFromEnv(env: EnvSource = process.env): ToolkitConfig {
         : parseConfigBoolean(validateRaw, ENV_KEYS.validateSourceUrls),
     },
     document: {
-      ...(lineEnding ? { lineEnding: lineEnding === 'crlf' ? '\r\n' : '\n' } : {}),
+      ...(lineEndingRaw
+        ? { lineEnding: normalizeLineEnding(lineEndingRaw, ENV_KEYS.lineEnding) }
+        : {}),
     },
   });
 }
