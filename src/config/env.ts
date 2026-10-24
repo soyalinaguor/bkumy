@@ -13,13 +13,6 @@ export const ENV_KEYS = Object.freeze({
   lineEnding: 'BKUMY_LINE_ENDING',
 });
 
-function parseBoolean(raw: string, key: string): boolean {
-  const normalized = raw.trim().toLowerCase();
-  if (normalized === 'true' || normalized === '1' || normalized === 'yes') return true;
-  if (normalized === 'false' || normalized === '0' || normalized === 'no') return false;
-  throw new InvalidInputError(`环境变量 ${key} 必须是布尔值，收到: ${raw}`);
-}
-
 /** Derive configuration from environment variables without mutating defaults. */
 export function configFromEnv(env: EnvSource = process.env): ToolkitConfig {
   const rootDir = env[ENV_KEYS.rootDir]?.trim();
