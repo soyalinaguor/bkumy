@@ -56,3 +56,27 @@ function assertPositiveCount(value: unknown, name: string): number {
   return value;
 }
 
+function assertNonEmptyConfigString(value: unknown, name: string): string {
+  if (typeof value !== 'string' || value.trim().length === 0) {
+    throw new InvalidInputError(`${name} 必须是非空字符串`);
+  }
+  return value;
+}
+
+function assertBoolean(value: unknown, name: string): boolean {
+  if (typeof value !== 'boolean') {
+    throw new InvalidInputError(`${name} 必须是布尔值`);
+  }
+  return value;
+}
+
+/** Create a validated, frozen ToolkitConfig from partial overrides. */
+export function createConfig(overrides: Partial<ToolkitConfig> = {}): ToolkitConfig {
+  const merged = definedOnly(overrides);
+  return Object.freeze({
+    document: normalizeDocumentConfig(merged.document),
+    corpus: normalizeCorpusConfig(merged.corpus),
+  });
+}
+
+/** Validate and merge document overrides with the canonical defaults. */
