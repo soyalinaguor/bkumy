@@ -115,3 +115,36 @@ export function normalizeDocumentConfig(
 }
 
 /** Validate and merge corpus overrides with the canonical defaults. */
+export function normalizeCorpusConfig(overrides: Partial<CorpusConfig> = {}): CorpusConfig {
+  const merged = { ...DEFAULT_CONFIG.corpus, ...definedOnly(overrides) };
+  return Object.freeze({
+    rootDir: assertNonEmptyConfigString(merged.rootDir, 'corpus.rootDir'),
+    extension: normalizeExtension(String(merged.extension), 'corpus.extension'),
+    validateSourceUrls: assertBoolean(merged.validateSourceUrls, 'corpus.validateSourceUrls'),
+  });
+}
+
+/** Single normalization point for every config object entering the toolkit. */
+export function normalizeConfig(overrides: Partial<ToolkitConfig> = {}): ToolkitConfig {
+  const merged = definedOnly(overrides);
+  return createConfig({
+    document: normalizeDocumentConfig(merged.document),
+    corpus: normalizeCorpusConfig(merged.corpus),
+  });
+}
+
+/** Resolve the config carried by a service options object (defaults when absent). */
+export function resolveOptionsConfig(options: ConfigAwareOptions = {}): ToolkitConfig {
+  return options.config === undefined ? DEFAULT_CONFIG : normalizeConfig(options.config);
+}
+
+/** Marker-backed helper for building expectation overrides in custom corpora. */
+export function defaultDocumentExpectations(): Pick<
+  DocumentConfig,
+  'expectedSourceCount' | 'expectedBodyParagraphs'
+> {
+  return {
+    expectedSourceCount: DOCUMENT_MARKERS.expectedSourceCount,
+    expectedBodyParagraphs: DOCUMENT_MARKERS.expectedBodyParagraphs,
+  };
+}
