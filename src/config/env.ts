@@ -16,7 +16,7 @@ export const ENV_KEYS = Object.freeze({
 /** Derive configuration from environment variables without mutating defaults. */
 export function configFromEnv(env: EnvSource = process.env): ToolkitConfig {
   const rootDir = env[ENV_KEYS.rootDir]?.trim();
-  const extension = env[ENV_KEYS.extension]?.trim();
+  const extensionRaw = env[ENV_KEYS.extension]?.trim();
   const validateRaw = env[ENV_KEYS.validateSourceUrls]?.trim();
   const lineEnding = env[ENV_KEYS.lineEnding]?.trim();
 
