@@ -19,8 +19,8 @@ export function splitLines(text: string): string[] {
   return lines;
 }
 
-/** Rebuild CRLF-delimited text with a single trailing newline. */
-export function joinLines(lines: readonly string[]): string {
+/** Rebuild text with the requested line ending and a single trailing newline. */
+export function joinLines(lines: readonly string[], ending: LineEnding = CRLF): string {
   if (lines.length === 0) return '';
   return `${lines.join(CRLF)}${CRLF}`;
 }
