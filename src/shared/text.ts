@@ -2,6 +2,9 @@ import { ParseError, ValidationError } from './errors.ts';
 import { err, ok, type Result } from './result.ts';
 
 export const CRLF = '\r\n';
+export const LF = '\n';
+
+export type LineEnding = typeof CRLF | typeof LF;
 
 export function normalizeLineEndings(text: string): string {
   return text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
