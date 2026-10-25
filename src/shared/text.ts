@@ -73,3 +73,11 @@ export function stripPrefix(line: string, prefix: string): Result<string> {
   }
   return ok(value);
 }
+
+/** Extract the source URL text from a source attribution line. */
+export function stripSourcePrefix(line: string, prefix: string): Result<string> {
+  if (!line.startsWith(prefix)) return err(new ParseError('来源行缺少前缀'));
+  const raw = line.slice(prefix.length).trim();
+  if (raw.length === 0) return err(new ParseError('来源行缺少 URL'));
+  return ok(raw);
+}
