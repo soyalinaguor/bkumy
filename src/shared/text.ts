@@ -22,7 +22,19 @@ export function splitLines(text: string): string[] {
 /** Rebuild text with the requested line ending and a single trailing newline. */
 export function joinLines(lines: readonly string[], ending: LineEnding = CRLF): string {
   if (lines.length === 0) return '';
-  return `${lines.join(CRLF)}${CRLF}`;
+  return `${lines.join(ending)}${ending}`;
+}
+
+/** Check that raw text consistently uses the requested line-ending style. */
+export function usesLineEnding(raw: string, ending: LineEnding): boolean {
+  return ending === CRLF ? raw.includes(CRLF) : !raw.includes(CRLF);
+}
+
+/** Shared line-ending validation for document parsing and validation. */
+export function checkLineEnding(raw: string, ending: LineEnding): Result<void> {
+  if (usesLineEnding(raw, ending)) return ok(undefined);
+  const label = ending === CRLF ? 'CRLF' : 'LF';
+  return err(new ValidationError(`文档应使用 ${label} 行尾`));
 }
 
 export function isBlank(line: string): boolean {
