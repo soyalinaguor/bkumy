@@ -20,9 +20,7 @@ export interface CorpusSource {
   readonly read: (name: string) => string;
 }
 
-export interface AnalyzeOptions {
-  readonly config?: ToolkitConfig;
-}
+export interface AnalyzeOptions extends ConfigAwareOptions {}
 
 /** Analyze an in-memory corpus supplied by an adapter (no direct filesystem I/O). */
 export function analyzeCorpus(source: CorpusSource, options: AnalyzeOptions = {}): Result<CorpusSummary> {
