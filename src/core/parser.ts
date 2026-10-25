@@ -1,7 +1,7 @@
-import { createConfig, DEFAULT_CONFIG } from '../config/index.ts';
-import type { ToolkitConfig } from '../config/index.ts';
-import { InvalidInputError, ParseError, ValidationError } from '../shared/errors.ts';
-import { assertNonEmptyString, assertString } from '../shared/guards.ts';
+import { DEFAULT_CONFIG, resolveOptionsConfig } from '../config/index.ts';
+import type { ConfigAwareOptions, ToolkitConfig } from '../config/index.ts';
+import { InvalidInputError, ParseError } from '../shared/errors.ts';
+import { assertString } from '../shared/guards.ts';
 import { err, ok, type Result } from '../shared/result.ts';
 import { isBlank, parseHttpUrl, splitLines, stripPrefix } from '../shared/text.ts';
 import type {
