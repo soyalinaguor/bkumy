@@ -1,5 +1,5 @@
-import { DEFAULT_CONFIG } from '../config/index.ts';
-import type { ToolkitConfig } from '../config/index.ts';
+import { DEFAULT_CONFIG, resolveOptionsConfig } from '../config/index.ts';
+import type { ConfigAwareOptions, ToolkitConfig } from '../config/index.ts';
 import { InvalidInputError, NotFoundError } from '../shared/errors.ts';
 import { assertNonEmptyString } from '../shared/guards.ts';
 import { err, ok, type Result } from '../shared/result.ts';
