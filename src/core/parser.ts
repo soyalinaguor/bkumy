@@ -112,7 +112,7 @@ export function parseDocument(raw: string, options: ParseOptions = {}): Result<D
   }
   if (raw.length === 0) return err(new ParseError('文档内容为空'));
 
-  const config = options.config ?? DEFAULT_CONFIG;
+  const config = resolveOptionsConfig(options);
   const validateUrls = options.validateUrls ?? config.corpus.validateSourceUrls;
   const lines = splitLines(raw);
   const title = lines[0]?.trim() ?? '';
