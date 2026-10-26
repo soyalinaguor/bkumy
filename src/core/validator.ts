@@ -9,8 +9,7 @@ import { checkLineEnding, parseHttpUrl, splitLines } from '../shared/text.ts';
 import { parseDocument } from './parser.ts';
 import type { ValidationIssue, ValidationReport } from './types.ts';
 
-export interface ValidateOptions {
-  readonly config?: ToolkitConfig;
+export interface ValidateOptions extends ConfigAwareOptions {
   /** Absolute count of source entries required; defaults to config.document.expectedSourceCount. */
   readonly expectedSourceCount?: number;
 }
