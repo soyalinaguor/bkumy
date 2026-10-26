@@ -183,3 +183,6 @@ export function assertDocumentLineEnding(raw: string, config: ToolkitConfig = DE
   const result = checkLineEnding(raw, config.document.lineEnding);
   if (!result.ok) throw result.error;
 }
+
+/** Backward-compatible alias of assertDocumentLineEnding. */
+export const assertCrLfDocument = assertDocumentLineEnding;
