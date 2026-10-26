@@ -1,5 +1,9 @@
-import { createConfig, DEFAULT_CONFIG } from '../config/index.ts';
-import type { ToolkitConfig } from '../config/index.ts';
+import {
+  DEFAULT_CONFIG,
+  resolveOptionsConfig,
+  type ConfigAwareOptions,
+  type ToolkitConfig,
+} from '../config/index.ts';
 import { ValidationError } from '../shared/errors.ts';
 import { parseHttpUrl, splitLines } from '../shared/text.ts';
 import { parseDocument } from './parser.ts';
