@@ -77,6 +77,7 @@ function parseDigestItems(
       if (!rawResult.ok) {
         return err(new ParseError(`${rawResult.error.message}: 第 ${i + 1} 行`));
       }
+      const raw = rawResult.value;
       const preceding = items.length > 0 ? items[items.length - 1].headline : undefined;
       if (preceding === undefined) {
         return err(new ParseError(`来源行之前缺少标题: 第 ${i + 1} 行`));
