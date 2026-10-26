@@ -20,8 +20,7 @@ import type {
 
 const TOPIC_LABEL = '主题：';
 
-export interface ParseOptions {
-  readonly config?: ToolkitConfig;
+export interface ParseOptions extends ConfigAwareOptions {
   /** When false, source URLs are kept as raw strings without http(s) validation. */
   readonly validateUrls?: boolean;
 }
