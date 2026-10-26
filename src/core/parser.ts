@@ -3,7 +3,14 @@ import type { ConfigAwareOptions, ToolkitConfig } from '../config/index.ts';
 import { InvalidInputError, ParseError } from '../shared/errors.ts';
 import { assertString } from '../shared/guards.ts';
 import { err, ok, type Result } from '../shared/result.ts';
-import { isBlank, parseHttpUrl, splitLines, stripPrefix } from '../shared/text.ts';
+import {
+  checkLineEnding,
+  isBlank,
+  parseHttpUrl,
+  splitLines,
+  stripPrefix,
+  stripSourcePrefix,
+} from '../shared/text.ts';
 import type {
   DigestDocument,
   DigestItem,
