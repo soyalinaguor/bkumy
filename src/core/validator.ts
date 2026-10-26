@@ -5,7 +5,7 @@ import {
   type ToolkitConfig,
 } from '../config/index.ts';
 import { ValidationError } from '../shared/errors.ts';
-import { parseHttpUrl, splitLines } from '../shared/text.ts';
+import { checkLineEnding, parseHttpUrl, splitLines } from '../shared/text.ts';
 import { parseDocument } from './parser.ts';
 import type { ValidationIssue, ValidationReport } from './types.ts';
 
