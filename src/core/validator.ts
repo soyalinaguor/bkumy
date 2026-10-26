@@ -16,7 +16,7 @@ export interface ValidateOptions extends ConfigAwareOptions {
 
 /** Validate a document and return a structured report of every detected issue. */
 export function validateDocument(raw: string, options: ValidateOptions = {}): ValidationReport {
-  const config = options.config ?? DEFAULT_CONFIG;
+  const config = resolveOptionsConfig(options);
   const expectedSources = options.expectedSourceCount ?? config.document.expectedSourceCount;
   const issues: ValidationIssue[] = [];
   const parsed = parseDocument(raw, { config, validateUrls: false });
