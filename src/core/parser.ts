@@ -73,9 +73,9 @@ function parseDigestItems(
       break;
     }
     if (line.startsWith(config.document.sourcePrefix)) {
-      const raw = line.slice(config.document.sourcePrefix.length).trim();
-      if (raw.length === 0) {
-        return err(new ParseError(`来源行缺少 URL: 第 ${i + 1} 行`));
+      const rawResult = stripSourcePrefix(line, config.document.sourcePrefix);
+      if (!rawResult.ok) {
+        return err(new ParseError(`${rawResult.error.message}: 第 ${i + 1} 行`));
       }
       const preceding = items.length > 0 ? items[items.length - 1].headline : undefined;
       if (preceding === undefined) {
