@@ -118,5 +118,5 @@ export function assertValidDocument(raw: string, options?: ValidateOptions): voi
 
 /** Build a fresh config with adjusted expectations (helper for custom corpora). */
 export function validationConfig(overrides: Partial<ToolkitConfig> = {}): ToolkitConfig {
-  return createConfig(overrides);
+  return resolveOptionsConfig({ config: overrides });
 }
