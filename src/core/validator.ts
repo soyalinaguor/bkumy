@@ -90,11 +90,9 @@ export function validateDocument(raw: string, options: ValidateOptions = {}): Va
     }
   }
 
-  if (config.document.lineEnding === '\r\n' && !raw.includes('\r\n')) {
-    issues.push({ code: 'LINE_ENDING', message: '文档应使用 CRLF 行尾' });
-  }
-  if (config.document.lineEnding === '\n' && raw.includes('\r\n')) {
-    issues.push({ code: 'LINE_ENDING', message: '文档应使用 LF 行尾' });
+  const lineEnding = checkLineEnding(raw, config.document.lineEnding);
+  if (!lineEnding.ok) {
+    issues.push({ code: 'LINE_ENDING', message: lineEnding.error.message });
   }
 
   return {
