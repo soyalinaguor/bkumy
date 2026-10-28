@@ -23,6 +23,42 @@ export interface ErrorContext {
 
 export interface ToolkitErrorOptions {
   readonly cause?: unknown;
+  readonly context?: ErrorContext;
+}
+
+const CONTEXT_LABELS: Readonly<Record<string, string>> = {
+  field: '字段',
+  rule: '规则',
+  expected: '期望',
+  received: '实际',
+  location: '位置',
+};
+
+function formatValue(value: unknown): string {
+  if (typeof value === 'string') return JSON.stringify(value);
+  if (typeof value === 'bigint' || typeof value === 'symbol') return String(value);
+  try {
+    const json = JSON.stringify(value);
+    return json === undefined ? String(value) : json;
+  } catch {
+    return String(value);
+  }
+}
+
+/** Append deterministic, locatable context to an error message. */
+export function formatErrorContext(context: ErrorContext | undefined): string {
+  if (!context) return '';
+  const parts: string[] = [];
+  for (const [key, label] of Object.entries(CONTEXT_LABELS)) {
+    const value = context[key];
+    if (value === undefined) continue;
+    parts.push(`${label}=${key === 'received' ? formatValue(value) : String(value)}`);
+  }
+  for (const [key, value] of Object.entries(context)) {
+    if (key in CONTEXT_LABELS || value === undefined) continue;
+    parts.push(`${key}=${formatValue(value)}`);
+  }
+  return parts.length === 0 ? '' : ` [${parts.join(', ')}]`;
 }
 
 export class ToolkitError extends Error {
