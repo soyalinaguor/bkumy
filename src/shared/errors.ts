@@ -67,7 +67,7 @@ export class ToolkitError extends Error {
   readonly context?: ErrorContext;
 
   constructor(code: ErrorCode, message: string, options: ToolkitErrorOptions = {}) {
-    super(message);
+    super(message + formatErrorContext(options.context));
     this.name = new.target.name;
     this.code = code;
     this.cause = options.cause;
