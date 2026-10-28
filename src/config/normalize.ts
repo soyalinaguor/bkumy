@@ -67,10 +67,7 @@ function definedOnly<T extends object>(value: T | undefined): Partial<T> {
 }
 
 function assertPositiveCount(value: unknown, name: string): number {
-  if (typeof value !== 'number' || !Number.isInteger(value) || value <= 0) {
-    throw new InvalidInputError(`${name} 必须是正整数，收到: ${String(value)}`);
-  }
-  return value;
+  return requireInteger(value, 1, 100000, { field: name });
 }
 
 function assertNonEmptyConfigString(value: unknown, name: string): string {
