@@ -46,7 +46,14 @@ export function parseConfigBoolean(raw: string, name = 'boolean'): boolean {
   if (normalized === 'false' || normalized === '0' || normalized === 'no' || normalized === 'off') {
     return false;
   }
-  throw new InvalidInputError(`${name} 必须是布尔值，收到: ${raw}`);
+  throw new InvalidInputError(`${name} 必须是布尔值，收到: ${raw}`, {
+    context: {
+      field: name,
+      rule: 'enum',
+      expected: 'true | false | 1 | 0 | yes | no | on | off',
+      received: raw,
+    },
+  });
 }
 
 function definedOnly<T extends object>(value: T | undefined): Partial<T> {
