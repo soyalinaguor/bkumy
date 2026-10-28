@@ -14,8 +14,15 @@ export interface ConfigAwareOptions {
 /** Trim an extension and require a leading dot plus at least one character. */
 export function normalizeExtension(raw: string, name = 'extension'): string {
   const extension = raw.trim();
-  if (!extension.startsWith('.') || extension.length < 2 || /\s/.test(extension)) {
-    throw new InvalidInputError(`${name} 必须是以 "." 开头的扩展名，收到: ${raw}`);
+  if (!extension.startsWith('.') || extension.length < 2 || extension.length > 32 || /\s/.test(extension)) {
+    throw new InvalidInputError(`${name} 必须是以 "." 开头的扩展名，收到: ${raw}`, {
+      context: {
+        field: name,
+        rule: 'extension',
+        expected: '以 "." 开头且长度 2..32、无空白',
+        received: raw,
+      },
+    });
   }
   return extension.toLowerCase();
 }
