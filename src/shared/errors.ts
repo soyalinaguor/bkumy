@@ -6,6 +6,21 @@ export type ErrorCode =
   | 'IO_ERROR'
   | 'CYCLE_DETECTED';
 
+/** Structured, machine-readable context attached to a ToolkitError. */
+export interface ErrorContext {
+  /** Name or path of the offending input (e.g. "options.expectedSourceCount"). */
+  readonly field?: string;
+  /** Rule that was violated (e.g. "positiveInteger", "enum", "unique"). */
+  readonly rule?: string;
+  /** Human-readable expectation (e.g. ">= 1", "crlf | lf"). */
+  readonly expected?: string;
+  /** Offending value or index, kept for diagnostics. */
+  readonly received?: unknown;
+  /** One-based line number or collection index where the failure occurred. */
+  readonly location?: number | string;
+  readonly [key: string]: unknown;
+}
+
 export interface ToolkitErrorOptions {
   readonly cause?: unknown;
 }
