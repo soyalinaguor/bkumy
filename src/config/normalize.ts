@@ -32,7 +32,9 @@ export function normalizeLineEnding(raw: string, name = 'lineEnding'): LineEndin
   const normalized = raw.trim().toLowerCase();
   if (normalized === 'crlf' || normalized === '\\r\\n') return '\r\n';
   if (normalized === 'lf' || normalized === '\\n') return '\n';
-  throw new InvalidInputError(`${name} 只能是 crlf 或 lf，收到: ${raw}`);
+  throw new InvalidInputError(`${name} 只能是 crlf 或 lf，收到: ${raw}`, {
+    context: { field: name, rule: 'enum', expected: 'crlf | lf', received: raw },
+  });
 }
 
 /** Parse a boolean flag from string configuration or environment variables. */
