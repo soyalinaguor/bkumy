@@ -76,7 +76,9 @@ function assertNonEmptyConfigString(value: unknown, name: string): string {
 
 function assertBoolean(value: unknown, name: string): boolean {
   if (typeof value !== 'boolean') {
-    throw new InvalidInputError(`${name} 必须是布尔值`);
+    throw new InvalidInputError(`${name} 必须是布尔值`, {
+      context: { field: name, rule: 'boolean', expected: 'true | false', received: value },
+    });
   }
   return value;
 }
