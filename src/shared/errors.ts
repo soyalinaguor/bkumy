@@ -64,6 +64,7 @@ export function formatErrorContext(context: ErrorContext | undefined): string {
 export class ToolkitError extends Error {
   readonly code: ErrorCode;
   readonly cause?: unknown;
+  readonly context?: ErrorContext;
 
   constructor(code: ErrorCode, message: string, options: ToolkitErrorOptions = {}) {
     super(message);
