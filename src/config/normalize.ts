@@ -71,10 +71,7 @@ function assertPositiveCount(value: unknown, name: string): number {
 }
 
 function assertNonEmptyConfigString(value: unknown, name: string): string {
-  if (typeof value !== 'string' || value.trim().length === 0) {
-    throw new InvalidInputError(`${name} 必须是非空字符串`);
-  }
-  return value;
+  return requireText(value, { field: name });
 }
 
 function assertBoolean(value: unknown, name: string): boolean {
