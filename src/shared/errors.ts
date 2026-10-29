@@ -71,6 +71,7 @@ export class ToolkitError extends Error {
     this.name = new.target.name;
     this.code = code;
     this.cause = options.cause;
+    this.context = options.context;
   }
 }
 
