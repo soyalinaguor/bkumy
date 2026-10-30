@@ -1,4 +1,8 @@
-import { InvalidInputError } from './errors.ts';
+import { InvalidInputError, type ErrorContext } from './errors.ts';
+
+function contextOf(name: string, rule: string, expected: string, received?: unknown, location?: number | string): ErrorContext {
+  return { field: name, rule, expected, received, location };
+}
 
 export function assertNonEmptyString(value: unknown, name: string): asserts value is string {
   if (typeof value !== 'string' || value.trim().length === 0) {
