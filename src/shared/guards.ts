@@ -6,7 +6,9 @@ function contextOf(name: string, rule: string, expected: string, received?: unkn
 
 export function assertNonEmptyString(value: unknown, name: string): asserts value is string {
   if (typeof value !== 'string' || value.trim().length === 0) {
-    throw new InvalidInputError(`${name} 必须是非空字符串`);
+    throw new InvalidInputError(`${name} 必须是非空字符串`, {
+      context: contextOf(name, 'nonEmptyString', '非空字符串', value),
+    });
   }
 }
 
