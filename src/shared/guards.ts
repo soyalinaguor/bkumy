@@ -41,6 +41,8 @@ export function assertRecord(
   name: string,
 ): asserts value is Record<string, unknown> {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
-    throw new InvalidInputError(`${name} 必须是普通对象`);
+    throw new InvalidInputError(`${name} 必须是普通对象`, {
+      context: contextOf(name, 'record', 'plain object', value),
+    });
   }
 }
