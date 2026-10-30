@@ -30,7 +30,9 @@ export function assertPositiveInteger(value: unknown, name: string): asserts val
 
 export function assertArray(value: unknown, name: string): asserts value is unknown[] {
   if (!Array.isArray(value)) {
-    throw new InvalidInputError(`${name} 必须是数组`);
+    throw new InvalidInputError(`${name} 必须是数组`, {
+      context: contextOf(name, 'array', 'Array', value),
+    });
   }
 }
 
