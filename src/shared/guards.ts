@@ -14,7 +14,9 @@ export function assertNonEmptyString(value: unknown, name: string): asserts valu
 
 export function assertString(value: unknown, name: string): asserts value is string {
   if (typeof value !== 'string') {
-    throw new InvalidInputError(`${name} 必须是字符串`);
+    throw new InvalidInputError(`${name} 必须是字符串`, {
+      context: contextOf(name, 'string', 'string', value),
+    });
   }
 }
 
