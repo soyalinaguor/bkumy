@@ -22,7 +22,9 @@ export function assertString(value: unknown, name: string): asserts value is str
 
 export function assertPositiveInteger(value: unknown, name: string): asserts value is number {
   if (typeof value !== 'number' || !Number.isInteger(value) || value <= 0) {
-    throw new InvalidInputError(`${name} 必须是正整数`);
+    throw new InvalidInputError(`${name} 必须是正整数`, {
+      context: contextOf(name, 'positiveInteger', '>= 1 的整数', value),
+    });
   }
 }
 
