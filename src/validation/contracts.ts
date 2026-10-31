@@ -99,3 +99,51 @@ export function requireLineNumber(value: unknown, options: ValidationOptions = {
     field: options.field ?? 'lineNumber',
   });
 }
+
+/** Require a value to be one of a fixed set of allowed values. */
+export function requireEnum<T extends string>(
+  value: unknown,
+  allowed: readonly T[],
+  options: ValidationOptions = {},
+): T {
+  const name = options.field ?? 'value';
+  if (allowed.length === 0) {
+    fail(`${name} 的枚举定义不能为空`, allowed, 'nonEmptyEnum', '至少一项', options);
+  }
+  if (typeof value !== 'string' || !allowed.includes(value as T)) {
+    fail(`${name} 必须是 ${allowed.join(' | ')} 之一`, value, 'enum', allowed.join(' | '), options);
+  }
+  return value as T;
+}
+
+/** Require a plain object (not null, not an array). */
+export function requireRecord(
+  value: unknown,
+  options: ValidationOptions = {},
+): Record<string, unknown> {
+  const name = options.field ?? 'value';
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    fail(`${name} 必须是普通对象`, value, 'record', 'plain object', options);
+  }
+  return value as Record<string, unknown>;
+}
+
+/** Require an array with a bounded, non-empty size. */
+export function requireArray<T>(
+  value: unknown,
+  options: ValidationOptions = {},
+  minLength = 1,
+  maxLength = MAX_COLLECTION_SIZE,
+): T[] {
+  const name = options.field ?? 'value';
+  if (!Array.isArray(value)) {
+    fail(`${name} 必须是数组`, value, 'array', 'Array', options);
+  }
+  if (value.length < minLength) {
+    fail(`${name} 至少需要 ${minLength} 项`, value, 'minLength', `长度 >= ${minLength}`, options);
+  }
+  if (value.length > maxLength) {
+    fail(`${name} 最多允许 ${maxLength} 项`, value, 'maxLength', `长度 <= ${maxLength}`, options);
+  }
+  return value as T[];
+}
