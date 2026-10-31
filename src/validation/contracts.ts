@@ -47,3 +47,55 @@ function fail(
   const ErrorCtor = options.errorClass ?? InvalidInputError;
   throw new ErrorCtor(message, { context: context(value, rule, expected, options) });
 }
+
+/** Require a non-empty string within an explicit length range. */
+export function requireText(
+  value: unknown,
+  options: ValidationOptions = {},
+  minLength = 1,
+  maxLength = MAX_MARKER_LENGTH,
+): string {
+  const name = options.field ?? 'value';
+  if (typeof value !== 'string') {
+    fail(`${name} 必须是字符串`, value, 'string', 'string', options);
+  }
+  const trimmed = value.trim();
+  if (trimmed.length < minLength) {
+    fail(
+      `${name} 不能为空`,
+      value,
+      'nonEmptyString',
+      `长度 >= ${minLength}`,
+      options,
+    );
+  }
+  if (value.length > maxLength) {
+    fail(`${name} 超出长度上限 ${maxLength}`, value, 'maxLength', `长度 <= ${maxLength}`, options);
+  }
+  return trimmed;
+}
+
+/** Require a finite integer within the inclusive [min, max] range. */
+export function requireInteger(
+  value: unknown,
+  min: number,
+  max: number,
+  options: ValidationOptions = {},
+): number {
+  const name = options.field ?? 'value';
+  if (typeof value !== 'number' || !Number.isFinite(value) || !Number.isInteger(value)) {
+    fail(`${name} 必须是整数`, value, 'integer', 'integer', options);
+  }
+  if (value < min || value > max) {
+    fail(`${name} 超出允许范围 [${min}, ${max}]`, value, 'range', `[${min}, ${max}]`, options);
+  }
+  return value;
+}
+
+/** Require a non-negative, finite line number. */
+export function requireLineNumber(value: unknown, options: ValidationOptions = {}): number {
+  return requireInteger(value, 1, Number.MAX_SAFE_INTEGER, {
+    ...options,
+    field: options.field ?? 'lineNumber',
+  });
+}
