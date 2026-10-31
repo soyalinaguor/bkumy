@@ -72,3 +72,28 @@ export function transitionGraphState(
 ): GraphState {
   return nextState(GRAPH_STATES, current, expected, transition, { field: 'graphState' });
 }
+
+/** Assert a single-step forward corpus lifecycle transition. */
+export function transitionCorpusState(
+  current: unknown,
+  expected: unknown,
+  transition: string,
+): CorpusState {
+  return nextState(CORPUS_STATES, current, expected, transition, { field: 'corpusState' });
+}
+
+/** Require a state to be one of the allowed states for an operation. */
+export function requireState<T extends string>(
+  current: unknown,
+  allowed: readonly T[],
+  operation: string,
+  field = 'state',
+): T {
+  return requireEnum(current, allowed, {
+    field,
+    rule: 'statePrecondition',
+    expected: allowed.join(' | '),
+  });
+}
+
+/** Verify the section headings appear in strict ascending order (no duplicates). */
