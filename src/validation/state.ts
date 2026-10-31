@@ -97,3 +97,36 @@ export function requireState<T extends string>(
 }
 
 /** Verify the section headings appear in strict ascending order (no duplicates). */
+export function assertHeadingOrder(
+  headings: readonly string[],
+  expected: readonly string[],
+  field = 'headings',
+): void {
+  requireUniqueStrings([...expected], { field: `${field}.expected` });
+  const positions = expected.map(heading => {
+    const index = headings.indexOf(heading);
+    if (index < 0) {
+      throw new ValidationError(`文档缺少章节 "${heading}"`, {
+        context: { field, rule: 'requiredHeading', expected: heading, received: headings },
+      });
+    }
+    return index;
+  });
+  for (let i = 1; i < positions.length; i += 1) {
+    if (positions[i] <= positions[i - 1]) {
+      throw new ValidationError(
+        `章节顺序不正确: "${expected[i - 1]}" 必须位于 "${expected[i]}" 之前`,
+        {
+          context: {
+            field,
+            rule: 'headingOrder',
+            expected: `${expected.join(' -> ')}`,
+            received: `${expected[i - 1]}@${positions[i - 1] + 1}, ${expected[i]}@${positions[i] + 1}`,
+          },
+        },
+      );
+    }
+  }
+}
+
+/** Ensure an item appears only after its required predecessor in a collection. */
