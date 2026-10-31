@@ -28,3 +28,47 @@ export type GraphState = (typeof GRAPH_STATES)[number];
 export const CORPUS_STATES = Object.freeze(['idle', 'opened', 'analyzed'] as const);
 export type CorpusState = (typeof CORPUS_STATES)[number];
 
+function nextState<T extends string>(
+  states: readonly T[],
+  current: unknown,
+  expected: unknown,
+  transition: string,
+  options: { field?: string; location?: number | string } = {},
+): T {
+  const field = options.field ?? 'state';
+  const from = requireEnum(current, states, { field: `${field}.current` });
+  const to = requireEnum(expected, states, { field: `${field}.expected` });
+  const fromIndex = states.indexOf(from);
+  const toIndex = states.indexOf(to);
+  if (toIndex !== fromIndex + 1) {
+    const context: ErrorContext = {
+      field,
+      rule: 'stateTransition',
+      expected: `${from} -> ${states[fromIndex + 1] ?? '(终态)'}`,
+      received: `${from} -> ${to}`,
+      transition,
+      ...(options.location === undefined ? {} : { location: options.location }),
+    };
+    throw new ValidationError(`非法状态转换 ${from} -> ${to} (${transition})`, { context });
+  }
+  return to;
+}
+
+/** Assert a single-step forward parser transition and return the new state. */
+export function transitionParserState(
+  current: unknown,
+  expected: unknown,
+  transition: string,
+  options?: { location?: number | string },
+): ParserState {
+  return nextState(PARSER_STATES, current, expected, transition, { ...options, field: 'parserState' });
+}
+
+/** Assert a single-step forward graph lifecycle transition. */
+export function transitionGraphState(
+  current: unknown,
+  expected: unknown,
+  transition: string,
+): GraphState {
+  return nextState(GRAPH_STATES, current, expected, transition, { field: 'graphState' });
+}
