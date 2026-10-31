@@ -189,3 +189,62 @@ export function requireUniqueSources<T>(
   return [...raws];
 }
 
+function seenSources<T>(
+  raws: readonly string[],
+  parse: (raw: string) => Result<T>,
+  options: ValidationOptions,
+): Map<string, number> {
+  const seen = new Map<string, number>();
+  for (let i = 0; i < raws.length; i += 1) {
+    const raw = raws[i];
+    const location = options.location === undefined ? i + 1 : `${options.location}[${i + 1}]`;
+    try {
+      requireText(raw, { ...options, location });
+    } catch (cause) {
+      throw new ValidationError(`第 ${location} 条来源 URL 为空`, {
+        context: context(raw, 'nonEmptyString', '非空 URL', { ...options, location }),
+        cause,
+      });
+    }
+    const parsed = parse(raw);
+    if (!parsed.ok) {
+      throw new ValidationError(`第 ${location} 条来源 URL 非法`, {
+        context: context(raw, 'httpUrl', 'http(s) URL', { ...options, location }),
+        cause: parsed.error,
+      });
+    }
+    const normalized = parsed.value instanceof URL ? parsed.value.href : raw.trim();
+    const key = normalized.toLowerCase();
+    const previous = seen.get(key);
+    if (previous !== undefined) {
+      throw new ValidationError(
+        `来源 URL 重复: 第 ${previous} 条与第 ${location} 条 (${raw})`,
+        { context: context(raw, 'unique', '无重复来源', { ...options, location }) },
+      );
+    }
+    seen.set(key, location as number);
+  }
+  return seen;
+}
+
+/** Collect structured validation issues without aborting on the first failure. */
+export function collectIssues<T>(
+  items: readonly T[],
+  check: (item: T, index: number) => Result<void>,
+  options: ValidationOptions = {},
+): Result<void> {
+  const issues: string[] = [];
+  for (let i = 0; i < items.length; i += 1) {
+    const result = check(items[i], i);
+    if (!result.ok) {
+      issues.push(`第 ${i + 1} 项: ${result.error.message}`);
+    }
+  }
+  if (issues.length > 0) {
+    const name = options.field ?? 'value';
+    return err(new ValidationError(`${name} 存在 ${issues.length} 处校验错误: ${issues.join('; ')}`, {
+      context: context(issues.length, 'collect', '0 处错误', options),
+    }));
+  }
+  return ok(undefined);
+}
