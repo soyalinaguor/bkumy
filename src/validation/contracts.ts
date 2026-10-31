@@ -147,3 +147,45 @@ export function requireArray<T>(
   }
   return value as T[];
 }
+
+/** Require an array whose string items are non-empty and contain no duplicates. */
+export function requireUniqueStrings(
+  value: unknown,
+  options: ValidationOptions = {},
+  maxLength = MAX_COLLECTION_SIZE,
+): string[] {
+  const items = requireArray<unknown>(value, options, 1, maxLength);
+  const seen = new Map<string, number>();
+  const result: string[] = [];
+  for (let i = 0; i < items.length; i += 1) {
+    const item = requireText(items[i], {
+      ...options,
+      location: options.location === undefined ? i + 1 : `${options.location}[${i + 1}]`,
+    });
+    const key = item.toLowerCase();
+    const previous = seen.get(key);
+    if (previous !== undefined) {
+      fail(
+        `${options.field ?? 'value'} 存在重复项 "${item}" (第 ${previous} 项与第 ${i + 1} 项)`,
+        item,
+        'unique',
+        '无重复项',
+        { ...options, location: options.location === undefined ? i + 1 : `${options.location}[${i + 1}]` },
+      );
+    }
+    seen.set(key, i + 1);
+    result.push(item);
+  }
+  return result;
+}
+
+/** Validate a source URL via a caller-supplied parser and reject duplicates. */
+export function requireUniqueSources<T>(
+  raws: readonly string[],
+  parse: (raw: string) => Result<T>,
+  options: ValidationOptions = {},
+): string[] {
+  seenSources(raws, parse, options);
+  return [...raws];
+}
+
