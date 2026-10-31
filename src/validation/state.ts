@@ -130,3 +130,55 @@ export function assertHeadingOrder(
 }
 
 /** Ensure an item appears only after its required predecessor in a collection. */
+export function assertPairingOrder(
+  items: readonly { readonly headline: string; readonly sourceRaw: string; readonly lineNumber: number }[],
+  field = 'digestItems',
+): Result<void> {
+  requireInteger(items.length, 0, 100000, { field: `${field}.length` });
+  let pendingHeadline: string | undefined;
+  for (const item of items) {
+    const lineNumber = requireInteger(item.lineNumber, 1, Number.MAX_SAFE_INTEGER, {
+      field: `${field}.lineNumber`,
+    });
+    if (item.sourceRaw.length > 0) {
+      if (pendingHeadline === undefined) {
+        return err(new ValidationError('来源行之前缺少标题', {
+          context: { field, rule: 'sourceRequiresHeadline', location: lineNumber },
+        }));
+      }
+      pendingHeadline = undefined;
+    } else {
+      if (pendingHeadline !== undefined) {
+        return err(new ValidationError(`标题 "${pendingHeadline.slice(0, 40)}" 缺少来源行`, {
+          context: { field, rule: 'headlineRequiresSource', location: lineNumber },
+        }));
+      }
+      pendingHeadline = requireText(item.headline, { field: `${field}.headline`, location: lineNumber });
+    }
+  }
+  if (pendingHeadline !== undefined) {
+    return err(new ValidationError('末尾标题缺少来源行', {
+      context: { field, rule: 'headlineRequiresSource', location: 'EOF' },
+    }));
+  }
+  return ok(undefined);
+}
+
+/** Guard against feature use before the owning subsystem has been initialized. */
+export function assertInitialized(
+  value: unknown,
+  subsystem: string,
+  operation: string,
+): void {
+  if (value === null || value === undefined) {
+    throw new InvalidInputError(`${subsystem} 尚未初始化，无法执行 ${operation}`, {
+      context: {
+        field: subsystem,
+        rule: 'initialized',
+        expected: '已初始化实例',
+        received: value,
+        operation,
+      },
+    });
+  }
+}
