@@ -4,7 +4,9 @@ export type ErrorCode =
   | 'PARSE_ERROR'
   | 'VALIDATION_ERROR'
   | 'IO_ERROR'
-  | 'CYCLE_DETECTED';
+  | 'EXTERNAL_ERROR'
+  | 'CYCLE_DETECTED'
+  | 'INTERNAL_ERROR';
 
 /** Structured, machine-readable context attached to a ToolkitError. */
 export interface ErrorContext {
