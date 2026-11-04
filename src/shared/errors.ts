@@ -107,6 +107,13 @@ export class IoError extends ToolkitError {
   }
 }
 
+/** Failure raised by an external dependency or out-of-process call. */
+export class ExternalError extends ToolkitError {
+  constructor(message: string, options?: ToolkitErrorOptions) {
+    super('EXTERNAL_ERROR', message, options);
+  }
+}
+
 export class CycleDetectedError extends ToolkitError {
   constructor(message: string, options?: ToolkitErrorOptions) {
     super('CYCLE_DETECTED', message, options);
