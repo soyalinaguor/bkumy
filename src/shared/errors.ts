@@ -240,3 +240,20 @@ export function toToolkitError(value: unknown, fallbackCode: ErrorCode = 'INVALI
   const message = value instanceof Error ? value.message : String(value);
   return new ToolkitError(fallbackCode, message, { cause: value });
 }
+
+/** Wrap an arbitrary failure as a typed error with a safe public message. */
+export function wrapError(
+  value: unknown,
+  code: ErrorCode,
+  publicMessage: string,
+  context?: ErrorContext,
+): ToolkitError {
+  const cause = isToolkitError(value)
+    ? value
+    : value instanceof Error
+      ? value
+      : new Error(String(value));
+  const safeContext = sanitizeContext(context);
+  if (isToolkitError(value) && safeContext === undefined) return value;
+  return createError(code, publicMessage, { cause, context: safeContext });
+}
