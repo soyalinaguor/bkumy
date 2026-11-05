@@ -120,6 +120,13 @@ export class CycleDetectedError extends ToolkitError {
   }
 }
 
+/** Unexpected failure that should not expose internal details to callers. */
+export class InternalError extends ToolkitError {
+  constructor(message: string, options?: ToolkitErrorOptions) {
+    super('INTERNAL_ERROR', message, options);
+  }
+}
+
 export function isToolkitError(value: unknown): value is ToolkitError {
   return value instanceof ToolkitError;
 }
