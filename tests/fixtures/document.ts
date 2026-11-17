@@ -14,3 +14,17 @@ export interface DocumentFixtureOptions {
 }
 
 const DEFAULT_HOST = 'github.com';
+
+/** Build a valid pair of headline and source lines for a digest item. */
+export function createDigestItem(index: number, host = DEFAULT_HOST): {
+  readonly headline: string;
+  readonly sourceRaw: string;
+} {
+  const id = `item-${index}`;
+  return {
+    headline: `热点标题 ${index}：AI 基础设施动态`,
+    sourceRaw: `https://${host}/org/repo/blob/main/${id}.md?ref=${index}`,
+  };
+}
+
+/** Create a set of unique digest items with predictable headlines and URLs. */
