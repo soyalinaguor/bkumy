@@ -28,3 +28,15 @@ export function createDigestItem(index: number, host = DEFAULT_HOST): {
 }
 
 /** Create a set of unique digest items with predictable headlines and URLs. */
+export function createDigestItems(count: number, host = DEFAULT_HOST): {
+  readonly headline: string;
+  readonly sourceRaw: string;
+}[] {
+  return Array.from({ length: count }, (_, i) => createDigestItem(i + 1, host));
+}
+
+/**
+ * Build a structurally valid digest document string from explicit parts or
+ * defaults derived from ToolkitConfig. Callers can override any field to
+ * produce malformed documents for negative-path tests.
+ */
