@@ -80,3 +80,40 @@ describe('analyzeCorpus', () => {
     assert.ok(result.error instanceof InvalidInputError);
   });
 });
+
+describe('loadCorpusFile', () => {
+  it('returns name, raw content, parsed document and validation report', () => {
+    const raw = makeDoc({ title: '单文件快报' });
+    const source = createMockCorpusSource({ 'a.md': raw });
+    const result = loadCorpusFile(source, 'a.md', { config: compactConfig });
+
+    assert.equal(result.ok, true);
+    if (!result.ok) return;
+    assert.equal(result.value.name, 'a.md');
+    assert.equal(result.value.raw, raw);
+    assert.equal(result.value.document.title, '单文件快报');
+    assert.equal(result.value.report.ok, true);
+  });
+
+  it('returns NotFoundError for missing or unreadable files and InvalidInputError for empty names', () => {
+    const source = createMockCorpusSource({ 'a.md': makeDoc() }, { failOn: ['a.md'] });
+    const missing = loadCorpusFile(source, 'z.md', { config: compactConfig });
+    const unreadable = loadCorpusFile(source, 'a.md', { config: compactConfig });
+    const emptyName = loadCorpusFile(source, '  ', { config: compactConfig });
+
+    assert.equal(missing.ok, false);
+    if (!missing.ok) assert.ok(missing.error instanceof NotFoundError);
+    assert.equal(unreadable.ok, false);
+    if (!unreadable.ok) assert.ok(unreadable.error instanceof NotFoundError);
+    assert.equal(emptyName.ok, false);
+    if (!emptyName.ok) assert.equal(emptyName.error.code, 'INVALID_INPUT');
+  });
+
+  it('returns ParseError when the file content is malformed', () => {
+    const source = createMockCorpusSource({ 'a.md': 'broken' });
+    const result = loadCorpusFile(source, 'a.md', { config: compactConfig });
+    assert.equal(result.ok, false);
+    if (result.ok) return;
+    assert.equal(result.error.code, 'PARSE_ERROR');
+  });
+});
