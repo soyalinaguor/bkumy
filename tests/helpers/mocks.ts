@@ -43,3 +43,16 @@ export function createTempFixtureDir(
   }
   return { rootDir, cleanup: () => rmSync(rootDir, { recursive: true, force: true }) };
 }
+
+/** Build a normalized in-memory module map for dependency-graph tests. */
+export function createGraphSources(
+  modules: Readonly<Record<string, readonly string[]>>,
+): Record<string, string> {
+  const sources: Record<string, string> = {};
+  for (const [file, imports] of Object.entries(modules)) {
+    sources[file] = imports
+      .map(specifier => `import { value } from '${specifier}';\nexport const result = value;\n`)
+      .join('\n');
+  }
+  return sources;
+}
