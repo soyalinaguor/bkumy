@@ -40,3 +40,32 @@ export function createDigestItems(count: number, host = DEFAULT_HOST): {
  * defaults derived from ToolkitConfig. Callers can override any field to
  * produce malformed documents for negative-path tests.
  */
+export function createDocumentFixture(options: DocumentFixtureOptions = {}): string {
+  const config = options.config ?? DEFAULT_CONFIG;
+  const marker = config.document;
+  const bodyParagraphs = options.bodyParagraphs ?? Array.from(
+    { length: marker.expectedBodyParagraphs },
+    (_, i) => `正文段落 ${i + 1}：数字经济赋能产业升级与开放合作。`,
+  );
+  const items = options.items ?? createDigestItems(marker.expectedSourceCount);
+  const lines: string[] = [
+    options.title ?? '2026 中国国际数字贸易博览会：创新驱动数实融合',
+    '',
+    `${marker.updatedPrefix}${options.updatedAt ?? '2026-11-27 01:24'}`,
+    '',
+    `${marker.columnPrefix}${options.column ?? marker.columnLabel} 主题：${options.topic ?? '数字经济赋能开放合作'}`,
+    '',
+    marker.summaryHeading,
+    options.summary ?? '本届展会聚焦数字孪生、跨境数据流通与人工智能商用。',
+    '',
+    marker.bodyHeading,
+  ];
+  for (const paragraph of bodyParagraphs) {
+    lines.push(paragraph, '');
+  }
+  lines.push(marker.digestHeading, '', options.sectionHeading ?? marker.sectionHeading);
+  for (const item of items) {
+    lines.push(item.headline, `${marker.sourcePrefix}${item.sourceRaw}`);
+  }
+  return joinLines(lines, options.lineEnding ?? marker.lineEnding);
+}
