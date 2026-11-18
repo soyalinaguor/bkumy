@@ -69,3 +69,15 @@ export function createDocumentFixture(options: DocumentFixtureOptions = {}): str
   }
   return joinLines(lines, options.lineEnding ?? marker.lineEnding);
 }
+
+/** Build a compact config paired with a fixture containing `sourceCount` items. */
+export function createCompactConfig(sourceCount: number, bodyParagraphs = 1): ToolkitConfig {
+  return {
+    document: {
+      ...DEFAULT_CONFIG.document,
+      expectedSourceCount: sourceCount,
+      expectedBodyParagraphs: bodyParagraphs,
+    },
+    corpus: { ...DEFAULT_CONFIG.corpus },
+  };
+}
