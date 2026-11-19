@@ -117,3 +117,24 @@ describe('loadCorpusFile', () => {
     assert.equal(result.error.code, 'PARSE_ERROR');
   });
 });
+
+describe('groupSourcesByHost', () => {
+  it('groups source URLs by hostname preserving order', () => {
+    const doc = parseDocumentOrThrow(
+      makeDoc({
+        items: [
+          { headline: 'A', sourceRaw: 'https://github.com/org/a' },
+          { headline: 'B', sourceRaw: 'https://example.org/b' },
+          { headline: 'C', sourceRaw: 'https://github.com/org/c' },
+        ],
+      }),
+      { config: compactConfig },
+    );
+    const grouped = groupSourcesByHost(doc);
+
+    assert.deepEqual(grouped, {
+      'github.com': ['https://github.com/org/a', 'https://github.com/org/c'],
+      'example.org': ['https://example.org/b'],
+    });
+  });
+});
