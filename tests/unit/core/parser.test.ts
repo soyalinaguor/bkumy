@@ -106,3 +106,15 @@ describe('parseDocument', () => {
     assert.equal(doc.sourceCount, 3);
   });
 });
+
+describe('document line-ending assertions', () => {
+  it('accepts matching CRLF and LF endings and rejects mismatches', () => {
+    const crlf = compactDocument({ lineEnding: '\r\n' });
+    const lf = compactDocument({ lineEnding: '\n' });
+
+    assert.doesNotThrow(() => assertDocumentLineEnding(crlf));
+    assert.doesNotThrow(() => assertCrLfDocument(crlf));
+    assert.doesNotThrow(() => assertDocumentLineEnding(lf, { ...DEFAULT_CONFIG, document: { ...DEFAULT_CONFIG.document, lineEnding: '\n' } }));
+    assert.throws(() => assertDocumentLineEnding(lf), /CRLF/);
+  });
+});
