@@ -2,7 +2,7 @@ import { InvalidInputError } from '../shared/errors.ts';
 import { assertRecord } from '../shared/guards.ts';
 import { requireInteger, requireText } from '../validation/contracts.ts';
 import { DOCUMENT_MARKERS } from './constants.ts';
-import { createConfig, DEFAULT_CONFIG } from './defaults.ts';
+import { DEFAULT_CONFIG } from './defaults.ts';
 import type { CorpusConfig, DocumentConfig, ToolkitConfig } from './types.ts';
 
 export type LineEnding = DocumentConfig['lineEnding'];
