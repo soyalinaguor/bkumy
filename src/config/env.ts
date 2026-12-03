@@ -1,5 +1,5 @@
 import { normalizeExtension, normalizeLineEnding, parseConfigBoolean } from './normalize.ts';
-import { createConfig } from './defaults.ts';
+import { createConfig } from './normalize.ts';
 import type { ToolkitConfig } from './types.ts';
 
 export interface EnvSource {
